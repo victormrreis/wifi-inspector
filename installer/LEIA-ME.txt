@@ -1,0 +1,20 @@
+Wi-Fi Inspector 2.0 — instalador para Windows 10 (19041+) e Windows 11, x64
+
+Arquivos
+  WiFiInspector_2.0.0.0_x64.msix   Pacote do app (autocontido: não precisa de .NET nem do Windows App SDK)
+  WiFiInspector.cer                Certificado público usado para assinar o pacote
+  Instalar.ps1                     Instala tudo em um passo
+
+Instalação rápida
+  Clique com o botão direito em Instalar.ps1 > "Executar com o PowerShell" e aceite o pedido de administrador.
+
+Instalação manual
+  1. Dê dois cliques em WiFiInspector.cer > Instalar certificado > Máquina Local >
+     "Colocar todos os certificados no repositório a seguir" > Pessoas Confiáveis.
+  2. Dê dois cliques no arquivo .msix e clique em Instalar.
+
+Observações
+  - O certificado é autoassinado (de desenvolvimento). Por isso o Windows exige o passo 1;
+    para distribuição pública use um certificado de uma autoridade certificadora ou o Azure Trusted Signing.
+  - Na primeira execução, permita o acesso à Localização: o Windows 11 exige isso para mostrar redes Wi-Fi.
+  - Para desinstalar: Configurações > Aplicativos > Wi-Fi Inspector > Desinstalar.
