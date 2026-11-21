@@ -115,8 +115,7 @@ public sealed partial class WifiMonitor : ObservableObject, IDisposable
                 {
                     Adapters.Clear();
                     Adapters.Add(DemoData.Adapter);
-                    _adapter = DemoData.Adapter;
-                    OnPropertyChanged(nameof(Adapter));
+                    Adapter = DemoData.Adapter;
                 }
                 var now = DateTime.Now;
                 Apply(DemoData.GetBssList(now), DemoData.GetCurrentConnection(now), DemoData.GetIpDetails());
