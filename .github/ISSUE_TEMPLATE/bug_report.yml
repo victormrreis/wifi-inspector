@@ -1,0 +1,65 @@
+name: Relato de Bug
+description: Relate um erro, falha visual ou problema de compatibilidade com seu adaptador Wi-Fi
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por ajudar a melhorar o **Wi-Fi Inspector**! Antes de enviar capturas de tela, lembre-se de ocultar dados pessoais ou ativar o **Modo demonstração** em *Configurações*.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Descrição do problema
+      description: Explique de forma clara e objetiva o que aconteceu.
+      placeholder: "Ao abrir a aba Canais 6 GHz..."
+    validations:
+      required: true
+
+  - type: input
+    id: windows-version
+    attributes:
+      label: Versão e Build do Windows
+      description: "Execute `winver` para conferir (ex.: Windows 11 24H2 - Build 26100.2033)."
+      placeholder: "Windows 11 24H2 (Build 26100)"
+    validations:
+      required: true
+
+  - type: input
+    id: adapter-model
+    attributes:
+      label: Modelo do adaptador Wi-Fi
+      description: "Informe o modelo exibido no Gerenciador de Dispositivos ou no topo do Wi-Fi Inspector (ex.: Intel Wi-Fi 6E AX211, Realtek 8852BE, MediaTek MT7921)."
+      placeholder: "Intel(R) Wi-Fi 6E AX211 160MHz"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      description: Liste os passos exatos para reproduzir o comportamento.
+      placeholder: |
+        1. Abra o Wi-Fi Inspector
+        2. Navegue até a página '...'
+        3. Clique em '...'
+        4. Observe o erro '...'
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Comportamento esperado
+      description: O que deveria ter acontecido?
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: permissions
+    attributes:
+      label: Verificações do ambiente
+      options:
+        - label: A permissão de Localização do Windows está ativada para aplicativos desktop
+        - label: O problema também ocorre com o Modo demonstração ativado
