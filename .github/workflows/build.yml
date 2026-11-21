@@ -1,0 +1,43 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Build Release (x64)
+        run: dotnet build src/WiFiInspector/WiFiInspector.csproj -c Release -p:Platform=x64
+
+      - name: Check build output directory
+        id: check_output
+        shell: pwsh
+        run: |
+          $outPath = Join-Path $env:LOCALAPPDATA "WiFiInspectorBuild\bin"
+          if (Test-Path $outPath) {
+            "exists=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            "path=$outPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          } else {
+            "exists=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          }
+
+      - name: Upload build output artifact
+        if: steps.check_output.outputs.exists == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: WiFiInspector-Release-x64
+          path: ${{ steps.check_output.outputs.path }}
+          if-no-files-found: ignore
