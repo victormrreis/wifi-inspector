@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="WiFiInspector.Pages.NetworksPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m="using:WiFiInspector.Models"
+    xmlns:local="using:WiFiInspector">
+
+    <Page.Resources>
+        <Style x:Key="HeaderButton" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Style>
+    </Page.Resources>
+
+    <Grid Padding="24,8,24,24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Redes" Style="{StaticResource TitleTextBlockStyle}" />
+
+        <!-- Toolbar -->
+        <Grid Grid.Row="1" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <AutoSuggestBox x:Name="Search" PlaceholderText="Filtrar por SSID, BSSID, canal ou segurança" QueryIcon="Find" TextChanged="Search_TextChanged" />
+            <ComboBox x:Name="BandFilter" Grid.Column="1" SelectedIndex="0" SelectionChanged="Filter_Changed" MinWidth="140">
+                <x:String>Todas as bandas</x:String>
+                <x:String>2,4 GHz</x:String>
+                <x:String>5 GHz</x:String>
+                <x:String>6 GHz</x:String>
+            </ComboBox>
+            <ToggleButton x:Name="GroupToggle" Grid.Column="2" Click="Filter_Changed" ToolTipService.ToolTip="Mostrar apenas o AP mais forte de cada SSID">
+                <StackPanel Orientation="Horizontal" Spacing="6"><FontIcon Glyph="&#xE8FD;" FontSize="14" /><TextBlock Text="Um por SSID" /></StackPanel>
+            </ToggleButton>
+            <TextBlock x:Name="CountText" Grid.Column="3" VerticalAlignment="Center" Margin="8,0" Style="{StaticResource LabelStyle}" />
+            <CommandBar Grid.Column="4" DefaultLabelPosition="Right" Background="Transparent" IsOpen="False">
+                <AppBarButton Label="Atualizar" Click="Refresh_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xE72C;" /></AppBarButton.Icon>
+                </AppBarButton>
+                <AppBarButton Label="Exportar CSV" Click="Export_Click">
+                    <AppBarButton.Icon><FontIcon Glyph="&#xEDE1;" /></AppBarButton.Icon>
+                </AppBarButton>
+            </CommandBar>
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="340" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Table -->
+            <Border Style="{StaticResource CardStyle}" Padding="0">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid x:Name="HeaderRow" Padding="16,8,16,8" ColumnSpacing="8"
+                          BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,0,0,1">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="2*" MinWidth="140" />
+                            <ColumnDefinition Width="80" />
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="56" />
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="72" />
+                            <ColumnDefinition Width="1.2*" MinWidth="90" />
+                            <ColumnDefinition Width="1.4*" MinWidth="110" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="1" Content="SSID" Tag="ssid" Style="{StaticResource HeaderButton}" Click="Sort_Click" />
+                        <Button Grid.Column="2" Content="Sinal ▼" Tag="rssi" Style="{StaticResource HeaderButton}" Click="Sort_Click" />
+                        <Button Grid.Column="3" Content="BSSID" Tag="bssid" Style="{StaticResource HeaderButton}" Click="Sort_Click" />
+                        <Button Grid.Column="4" Content="Canal" Tag="channel" Style="{StaticResource HeaderButton}" Click="Sort_Click" />
+                        <Button Grid.Column="5" Content="Banda" Tag="band" Style="{StaticResource HeaderButton}" Click="Sort_Click" />
+                        <Button Grid.Column="6" Content="Largura" Tag="width" Style="{StaticResource HeaderButton}" Click="Sort_Click" />
+                        <Button Grid.Column="7" Content="Padrão" Tag="standard" Style="{StaticResource HeaderButton}" Click="Sort_Click" />
+                        <Button Grid.Column="8" Content="Segurança" Tag="security" Style="{StaticResource HeaderButton}" Click="Sort_Click" />
+                    </Grid>
+
+                    <ListView x:Name="List" Grid.Row="1" SelectionMode="Single" SelectionChanged="List_SelectionChanged"
+                              RightTapped="List_RightTapped" DoubleTapped="List_DoubleTapped">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="12,0" />
+                                <Setter Property="MinHeight" Value="40" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="m:NetworkItem">
+                                <Grid ColumnSpacing="8" Opacity="{x:Bind local:Converters.StaleOpacity(IsStale), Mode=OneWay}">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="12" />
+                                        <ColumnDefinition Width="2*" MinWidth="140" />
+                                        <ColumnDefinition Width="80" />
+                                        <ColumnDefinition Width="140" />
+                                        <ColumnDefinition Width="56" />
+                                        <ColumnDefinition Width="72" />
+                                        <ColumnDefinition Width="72" />
+                                        <ColumnDefinition Width="1.2*" MinWidth="90" />
+                                        <ColumnDefinition Width="1.4*" MinWidth="110" />
+                                    </Grid.ColumnDefinitions>
+                                    <Rectangle Width="4" Height="20" RadiusX="2" RadiusY="2" Fill="{x:Bind Brush, Mode=OneTime}" HorizontalAlignment="Left" />
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <FontIcon Glyph="&#xE701;" FontSize="12" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
+                                                  Visibility="{x:Bind IsConnected, Mode=OneWay}" ToolTipService.ToolTip="Conectado" />
+                                        <TextBlock Text="{x:Bind DisplaySsid, Mode=OneWay}" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <FontIcon Glyph="{x:Bind SignalGlyph, Mode=OneWay}" FontSize="14" />
+                                        <TextBlock Text="{x:Bind local:Converters.Signal(Rssi), Mode=OneWay}" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="3" Text="{x:Bind Bssid, Mode=OneTime}" FontFamily="Cascadia Mono, Consolas" FontSize="12" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="4" Text="{x:Bind ChannelText, Mode=OneWay}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="5" Text="{x:Bind Band, Mode=OneWay}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="6" Text="{x:Bind WidthText, Mode=OneWay}" VerticalAlignment="Center" />
+                                    <TextBlock Grid.Column="7" Text="{x:Bind ShortStandard, Mode=OneWay}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                    <StackPanel Grid.Column="8" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                                        <FontIcon Glyph="{x:Bind SecurityGlyph, Mode=OneWay}" FontSize="12" />
+                                        <TextBlock Text="{x:Bind Security, Mode=OneWay}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <StackPanel x:Name="EmptyState" Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="8" Visibility="Collapsed">
+                        <ProgressRing IsActive="True" />
+                        <TextBlock Text="Procurando redes Wi-Fi…" Style="{StaticResource LabelStyle}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Details -->
+            <Border Grid.Column="1" Style="{StaticResource CardStyle}">
+                <ScrollViewer>
+                    <StackPanel x:Name="DetailPanel" Spacing="14">
+                        <TextBlock x:Name="DetailEmpty" Text="Selecione uma rede para ver os detalhes." Style="{StaticResource LabelStyle}" TextWrapping="Wrap" />
+                        <StackPanel x:Name="DetailContent" Spacing="14" Visibility="Collapsed">
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Name="DSsid" Style="{StaticResource SubtitleTextBlockStyle}" TextWrapping="Wrap" />
+                                <TextBlock x:Name="DSub" Style="{StaticResource LabelStyle}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <TextBlock x:Name="DSignal" Style="{StaticResource TitleTextBlockStyle}" />
+                                <ProgressBar x:Name="DBar" Width="140" Maximum="100" VerticalAlignment="Center" />
+                            </StackPanel>
+                            <Grid x:Name="DGrid" ColumnSpacing="12" RowSpacing="8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                            </Grid>
+                            <ToggleSwitch x:Name="ChartToggle" Header="Mostrar no histórico de sinal" Toggled="ChartToggle_Toggled" />
+                            <StackPanel Spacing="8">
+                                <Button x:Name="ConnectButton" HorizontalAlignment="Stretch" Style="{StaticResource AccentButtonStyle}" Click="Connect_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE71B;" FontSize="14" /><TextBlock Text="Conectar" /></StackPanel>
+                                </Button>
+                                <Button HorizontalAlignment="Stretch" Click="Locate_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE707;" FontSize="14" /><TextBlock Text="Localizar este AP" /></StackPanel>
+                                </Button>
+                                <Button HorizontalAlignment="Stretch" Click="Copy_Click">
+                                    <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8C8;" FontSize="14" /><TextBlock Text="Copiar detalhes" /></StackPanel>
+                                </Button>
+                            </StackPanel>
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="WiFiInspector.Pages.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Padding="24,8,24,24">
+        <StackPanel Spacing="4" MaxWidth="900" HorizontalAlignment="Left">
+            <TextBlock Text="Configurações" Style="{StaticResource PageTitleStyle}" />
+
+            <TextBlock Text="Varredura" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,8,0,4" />
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="16">
+                    <ComboBox x:Name="AdapterBox" Header="Adaptador Wi-Fi" MinWidth="380" DisplayMemberPath="Description" SelectionChanged="AdapterBox_SelectionChanged" />
+                    <Slider x:Name="IntervalSlider" Header="Intervalo entre varreduras (segundos)" Minimum="2" Maximum="30" StepFrequency="1"
+                            TickFrequency="2" TickPlacement="Outside" Width="380" HorizontalAlignment="Left" ValueChanged="IntervalSlider_ValueChanged" />
+                    <ToggleSwitch x:Name="AutoChart" Header="Adicionar automaticamente a rede conectada ao histórico" Toggled="AutoChart_Toggled" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Exibição" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="16">
+                    <RadioButtons x:Name="UnitRadios" Header="Unidade de sinal" SelectionChanged="UnitRadios_SelectionChanged">
+                        <x:String>dBm (RSSI)</x:String>
+                        <x:String>Porcentagem (%)</x:String>
+                    </RadioButtons>
+                    <RadioButtons x:Name="ThemeRadios" Header="Tema" SelectionChanged="ThemeRadios_SelectionChanged">
+                        <x:String>Usar configuração do sistema</x:String>
+                        <x:String>Claro</x:String>
+                        <x:String>Escuro</x:String>
+                    </RadioButtons>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Privacidade" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <Border Style="{StaticResource CardStyle}">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock TextWrapping="Wrap" Style="{StaticResource LabelStyle}" VerticalAlignment="Center"
+                               Text="O Windows 11 exige a permissão de Localização para que apps leiam nomes e endereços de redes Wi-Fi. O Wi-Fi Inspector não usa nem envia sua localização." />
+                    <Button Grid.Column="1" Content="Configurações de Localização" Click="Location_Click" />
+                </Grid>
+            </Border>
+
+            <TextBlock Text="Sobre" Style="{StaticResource BodyStrongTextBlockStyle}" Margin="0,16,0,4" />
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="6">
+                    <TextBlock Text="Wi-Fi Inspector 2.0" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                    <TextBlock Style="{StaticResource LabelStyle}" TextWrapping="Wrap"
+                               Text="Inspetor de redes Wi-Fi para Windows 11 sobre a Native Wifi API (wlanapi), WinUI 3 com Mica, suporte a Wi-Fi 6/6E/7, 6 GHz, largura de canal, WPA3 e análise de canais. Inspirado historicamente no Xirrus Wi-Fi Inspector 1.1.1 (2010); projeto independente de código aberto, sem qualquer afiliação com Xirrus, Cambium Networks ou DevExpress." />
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

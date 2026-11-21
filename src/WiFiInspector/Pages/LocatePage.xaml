@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="WiFiInspector.Pages.LocatePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:WiFiInspector.Controls">
+
+    <Grid Padding="24,8,24,24" RowSpacing="12" ColumnSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Text="Localizar ponto de acesso" Style="{StaticResource TitleTextBlockStyle}" Grid.ColumnSpan="2" />
+
+        <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="12">
+            <ComboBox x:Name="TargetBox" PlaceholderText="Escolha uma rede" MinWidth="380" SelectionChanged="TargetBox_SelectionChanged" DisplayMemberPath="Label" />
+            <ToggleSwitch x:Name="SoundToggle" OnContent="Som ligado" OffContent="Som desligado" Toggled="SoundToggle_Toggled" />
+            <Button Click="Stop_Click">
+                <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE711;" FontSize="14" /><TextBlock Text="Sair do modo localizar" /></StackPanel>
+            </Button>
+        </StackPanel>
+
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+            <c:SignalGauge x:Name="Gauge" MinHeight="320" />
+        </Border>
+        <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource CardStyle}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <TextBlock Text="Sinal nos últimos 60 s" Style="{StaticResource CardTitleStyle}" />
+                <c:SignalChart x:Name="Chart" Grid.Row="1" />
+            </Grid>
+        </Border>
+
+        <InfoBar Grid.Row="3" Grid.ColumnSpan="2" IsOpen="True" IsClosable="False" Severity="Informational"
+                 Message="Caminhe com o notebook: o medidor é atualizado a cada segundo e os bipes ficam mais rápidos conforme você se aproxima do AP. Dica: pare alguns segundos em cada ponto para a leitura estabilizar." />
+    </Grid>
+</Page>

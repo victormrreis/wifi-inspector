@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="WiFiInspector.Pages.TestsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <ScrollViewer Padding="24,8,24,24">
+        <Grid ColumnSpacing="16" RowSpacing="16" MaxWidth="1400" HorizontalAlignment="Left">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Testes" Style="{StaticResource PageTitleStyle}" Grid.ColumnSpan="2" />
+
+            <!-- Connection test -->
+            <Border Grid.Row="1" Grid.RowSpan="2" Style="{StaticResource CardStyle}" VerticalAlignment="Stretch">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Teste de conexão" Style="{StaticResource CardTitleStyle}" Margin="0" />
+                    <TextBlock Style="{StaticResource LabelStyle}" TextWrapping="Wrap"
+                               Text="Envia pings ao gateway (roteador), ao servidor DNS e a um IP da internet para identificar onde está o problema. Também mede latência, perda de pacotes e jitter." />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBox x:Name="InternetTarget" Header="IP da internet" Width="200" />
+                        <Button x:Name="RunButton" Style="{StaticResource AccentButtonStyle}" VerticalAlignment="Bottom" Click="Run_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE768;" FontSize="14" /><TextBlock Text="Iniciar teste" /></StackPanel>
+                        </Button>
+                    </StackPanel>
+                    <ProgressBar x:Name="PingProgress" IsIndeterminate="True" Visibility="Collapsed" />
+                    <StackPanel x:Name="PingResults" Spacing="8" />
+                    <InfoBar x:Name="Verdict" IsClosable="False" />
+                </StackPanel>
+            </Border>
+
+            <!-- Speed test -->
+            <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Velocidade de download" Style="{StaticResource CardTitleStyle}" Margin="0" />
+                    <TextBlock Style="{StaticResource LabelStyle}" TextWrapping="Wrap"
+                               Text="Baixa 25 MB do servidor público speed.cloudflare.com e mede a taxa real. Só é executado quando você clicar." />
+                    <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                        <Button x:Name="SpeedButton" Click="Speed_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xEC4A;" FontSize="14" /><TextBlock Text="Medir velocidade" /></StackPanel>
+                        </Button>
+                        <TextBlock x:Name="SpeedValue" Text="— Mbps" Style="{StaticResource TitleTextBlockStyle}" />
+                    </StackPanel>
+                    <ProgressBar x:Name="SpeedProgress" Maximum="1" Visibility="Collapsed" />
+                    <HyperlinkButton Content="Abrir speedtest.net no navegador" NavigateUri="https://www.speedtest.net/" />
+                </StackPanel>
+            </Border>
+
+            <!-- External IP -->
+            <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource CardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="IP público" Style="{StaticResource CardTitleStyle}" Margin="0" />
+                    <TextBlock Style="{StaticResource LabelStyle}" TextWrapping="Wrap" Text="Consulta api.ipify.org para descobrir o endereço com que você aparece na internet." />
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <Button x:Name="IpButton" Click="Ip_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE774;" FontSize="14" /><TextBlock Text="Descobrir IP público" /></StackPanel>
+                        </Button>
+                        <TextBlock x:Name="IpValue" Text="—" Style="{StaticResource SubtitleTextBlockStyle}" IsTextSelectionEnabled="True" VerticalAlignment="Center" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</Page>

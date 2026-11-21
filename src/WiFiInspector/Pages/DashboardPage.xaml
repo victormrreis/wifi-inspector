@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="WiFiInspector.Pages.DashboardPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:WiFiInspector.Controls">
+
+    <ScrollViewer Padding="24,8,24,24">
+        <Grid ColumnSpacing="16" RowSpacing="16" MaxWidth="1600">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <TextBlock Text="Visão geral" Style="{StaticResource PageTitleStyle}" Grid.ColumnSpan="2" />
+
+            <!-- Current connection -->
+            <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+                <Grid RowSpacing="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Grid Width="64" Height="64">
+                            <Ellipse Fill="{ThemeResource AccentFillColorDefaultBrush}" Opacity="0.15" />
+                            <FontIcon x:Name="ConnGlyph" Glyph="&#xEB5E;" FontSize="30" Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}" />
+                        </Grid>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Text="CONEXÃO ATUAL" Style="{StaticResource LabelStyle}" />
+                            <TextBlock x:Name="ConnSsid" Text="Não conectado" Style="{StaticResource SubtitleTextBlockStyle}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="ConnSub" Style="{StaticResource LabelStyle}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                            <TextBlock x:Name="ConnSignal" Text="—" Style="{StaticResource TitleLargeTextBlockStyle}" HorizontalAlignment="Right" />
+                            <TextBlock x:Name="ConnSignalSub" Style="{StaticResource LabelStyle}" HorizontalAlignment="Right" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid x:Name="DetailsGrid" Grid.Row="1" ColumnSpacing="24" RowSpacing="10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition /><RowDefinition /><RowDefinition /><RowDefinition />
+                        </Grid.RowDefinitions>
+                    </Grid>
+
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="8">
+                        <Button x:Name="DisconnectButton" Click="Disconnect_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE8CD;" FontSize="14" /><TextBlock Text="Desconectar" /></StackPanel>
+                        </Button>
+                        <Button Click="OpenWifiSettings_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE713;" FontSize="14" /><TextBlock Text="Configurações de Wi-Fi" /></StackPanel>
+                        </Button>
+                        <Button Click="GoTests_Click">
+                            <StackPanel Orientation="Horizontal" Spacing="8"><FontIcon Glyph="&#xE9D9;" FontSize="14" /><TextBlock Text="Testar conexão" /></StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Radar -->
+            <Border Grid.Row="1" Grid.Column="1" Grid.RowSpan="2" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid>
+                        <TextBlock Text="Radar" Style="{StaticResource CardTitleStyle}" />
+                        <TextBlock x:Name="RadarCaption" Style="{StaticResource LabelStyle}" HorizontalAlignment="Right" />
+                    </Grid>
+                    <c:RadarControl x:Name="Radar" Grid.Row="1" MinHeight="420" ItemClicked="Radar_ItemClicked" />
+                </Grid>
+            </Border>
+
+            <!-- Connected signal mini chart -->
+            <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="Sinal da rede conectada (últimos 2 min)" Style="{StaticResource CardTitleStyle}" />
+                    <c:SignalChart x:Name="MiniChart" Grid.Row="1" Height="170" Compact="True" />
+                </Grid>
+            </Border>
+
+            <!-- Stat tiles -->
+            <Grid x:Name="Tiles" Grid.Row="3" Grid.ColumnSpan="2" ColumnSpacing="16">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition />
+                </Grid.ColumnDefinitions>
+            </Grid>
+        </Grid>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,8 @@
+<Project>
+  <!-- Keep build output on a short path: the XAML compiler fails beyond MAX_PATH (260 chars). -->
+  <PropertyGroup>
+    <ShortBuildRoot>$(LOCALAPPDATA)\WiFiInspectorBuild\</ShortBuildRoot>
+    <BaseIntermediateOutputPath>$(ShortBuildRoot)obj\</BaseIntermediateOutputPath>
+    <BaseOutputPath>$(ShortBuildRoot)bin\</BaseOutputPath>
+  </PropertyGroup>
+</Project>

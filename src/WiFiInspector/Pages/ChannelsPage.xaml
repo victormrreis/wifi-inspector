@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="WiFiInspector.Pages.ChannelsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:WiFiInspector.Controls">
+
+    <Grid Padding="24,8,24,24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Canais" Style="{StaticResource TitleTextBlockStyle}" />
+
+        <SelectorBar x:Name="BandBar" Grid.Row="1" SelectionChanged="BandBar_SelectionChanged">
+            <SelectorBarItem Text="2,4 GHz" IsSelected="True" />
+            <SelectorBarItem Text="5 GHz" />
+            <SelectorBarItem Text="6 GHz" />
+        </SelectorBar>
+
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}">
+            <c:ChannelGraph x:Name="Graph" />
+        </Border>
+
+        <InfoBar x:Name="Advice" Grid.Row="3" IsOpen="True" IsClosable="False" Severity="Informational" Title="Recomendação" />
+    </Grid>
+</Page>
