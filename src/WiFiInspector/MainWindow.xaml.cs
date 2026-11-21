@@ -46,6 +46,12 @@ public sealed partial class MainWindow : Window
     private async void OnFirstActivated(object sender, WindowActivatedEventArgs args)
     {
         Activated -= OnFirstActivated;
+        if (AppSettings.DemoMode)
+        {
+            ErrorBar.IsOpen = false;
+            await _monitor.RefreshAsync(requestScan: true);
+            return;
+        }
         // Since Windows 11 24H2, Wi-Fi scan results (SSID/BSSID) require location consent.
         try
         {
@@ -78,6 +84,7 @@ public sealed partial class MainWindow : Window
 
     private void UpdateStatus()
     {
+        if (AppSettings.DemoMode && _monitor.Error is null) ErrorBar.IsOpen = false;
         int n = _monitor.Networks.Count(x => !x.IsStale);
         NetworkCountBadge.Value = n;
         NetworkCountBadge.Visibility = n > 0 ? Visibility.Visible : Visibility.Collapsed;

@@ -42,12 +42,12 @@ public sealed partial class WifiMonitor : ObservableObject, IDisposable
         try
         {
             _client = new WlanClient();
-            ReloadAdapters();
         }
         catch (WlanException ex)
         {
-            Error = ex.Message;
+            if (!AppSettings.DemoMode) Error = ex.Message;
         }
+        ReloadAdapters();
         _timer = dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromSeconds(1);
         _timer.Tick += async (_, _) => await TickAsync();
@@ -57,17 +57,37 @@ public sealed partial class WifiMonitor : ObservableObject, IDisposable
 
     public void ReloadAdapters()
     {
-        if (_client is null) return;
         Adapters.Clear();
+        if (AppSettings.DemoMode)
+        {
+            Adapters.Add(DemoData.Adapter);
+            Adapter = DemoData.Adapter;
+            Error = null;
+            return;
+        }
+        if (_client is null) return;
         foreach (var a in _client.GetAdapters()) Adapters.Add(a);
         Adapter = Adapters.FirstOrDefault(a => a.Id.ToString() == AppSettings.AdapterId) ?? Adapters.FirstOrDefault();
         if (Adapter is null) Error = "Nenhum adaptador Wi-Fi foi encontrado neste computador.";
     }
 
+    public void SetDemoMode(bool enabled)
+    {
+        AppSettings.DemoMode = enabled;
+        _byBssid.Clear();
+        Networks.Clear();
+        LocateTarget = null;
+        Connection = null;
+        Ip = null;
+        Error = null;
+        ReloadAdapters();
+        _ = RefreshAsync(requestScan: true);
+    }
+
     partial void OnAdapterChanged(WlanAdapter? value)
     {
         if (value is null) return;
-        AppSettings.AdapterId = value.Id.ToString();
+        if (!AppSettings.DemoMode) AppSettings.AdapterId = value.Id.ToString();
         _byBssid.Clear();
         Networks.Clear();
         _ = RefreshAsync(requestScan: true);
@@ -85,7 +105,31 @@ public sealed partial class WifiMonitor : ObservableObject, IDisposable
 
     public async Task RefreshAsync(bool requestScan)
     {
-        if (_client is null || Adapter is null || _busy) return;
+        if (_busy) return;
+        if (AppSettings.DemoMode)
+        {
+            _busy = true;
+            try
+            {
+                if (Adapter is null || Adapter.Id != DemoData.DemoAdapterGuid)
+                {
+                    Adapters.Clear();
+                    Adapters.Add(DemoData.Adapter);
+                    _adapter = DemoData.Adapter;
+                    OnPropertyChanged(nameof(Adapter));
+                }
+                var now = DateTime.Now;
+                Apply(DemoData.GetBssList(now), DemoData.GetCurrentConnection(now), DemoData.GetIpDetails());
+                Error = null;
+            }
+            finally
+            {
+                _busy = false;
+            }
+            return;
+        }
+
+        if (_client is null || Adapter is null) return;
         _busy = true;
         var id = Adapter.Id;
         var client = _client;
@@ -114,6 +158,7 @@ public sealed partial class WifiMonitor : ObservableObject, IDisposable
     {
         var now = DateTime.Now;
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        bool isDemo = AppSettings.DemoMode;
         foreach (var b in bss)
         {
             seen.Add(b.Bssid);
@@ -124,6 +169,11 @@ public sealed partial class WifiMonitor : ObservableObject, IDisposable
             else
             {
                 item = new NetworkItem(b);
+                if (isDemo)
+                {
+                    DemoData.SeedHistory(item, now);
+                    if (DemoData.ShouldChartByDefault(b.Bssid)) item.IsCharted = true;
+                }
                 _byBssid[b.Bssid] = item;
                 Networks.Add(item);
             }

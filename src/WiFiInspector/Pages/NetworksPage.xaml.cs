@@ -61,6 +61,7 @@ public sealed partial class NetworksPage : Page
         CountText.Text = $"{desired.Count} de {_m.Networks.Count} pontos de acesso";
         EmptyState.Visibility = _m.Networks.Count == 0 && _m.Error is null ? Visibility.Visible : Visibility.Collapsed;
         if (_selected is not null && !_view.Contains(_selected)) _selected = null;
+        if (_selected is null && AppSettings.DemoMode && _view.Count > 0) _selected = _view[0];
         if (_selected is not null && List.SelectedItem != _selected) List.SelectedItem = _selected;
     }
 

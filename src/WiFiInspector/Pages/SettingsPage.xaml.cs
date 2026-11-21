@@ -18,6 +18,7 @@ public sealed partial class SettingsPage : Page
         AutoChart.IsOn = AppSettings.AutoChartConnected;
         UnitRadios.SelectedIndex = AppSettings.ShowPercent ? 1 : 0;
         ThemeRadios.SelectedIndex = AppSettings.Theme;
+        DemoToggle.IsOn = AppSettings.DemoMode;
         _init = false;
     }
 
@@ -46,6 +47,13 @@ public sealed partial class SettingsPage : Page
         if (_init) return;
         AppSettings.Theme = ThemeRadios.SelectedIndex;
         App.MainWindow?.ApplyTheme(ThemeRadios.SelectedIndex);
+    }
+
+    private void DemoToggle_Toggled(object sender, RoutedEventArgs e)
+    {
+        if (_init) return;
+        _m.SetDemoMode(DemoToggle.IsOn);
+        AdapterBox.SelectedItem = _m.Adapter;
     }
 
     private async void Location_Click(object sender, RoutedEventArgs e) =>

@@ -16,6 +16,7 @@ public sealed partial class LocatePage : Page
     private readonly WifiMonitor _m = WifiMonitor.Instance;
     private readonly DispatcherQueueTimer _beepTimer;
     private bool _suppress;
+    private bool _stoppedManually;
 
     public LocatePage()
     {
@@ -30,6 +31,8 @@ public sealed partial class LocatePage : Page
 
     private void OnUpdated(object? sender, EventArgs e)
     {
+        if (_m.LocateTarget is null && !_stoppedManually && AppSettings.DemoMode && _m.ConnectedNetwork is { } connNet)
+            _m.LocateTarget = connNet;
         var choices = _m.Networks.OrderByDescending(n => n.Rssi).Select(n => new Choice(n)).ToList();
         _suppress = true;
         if (TargetBox.Items.Count != choices.Count || !TargetBox.Items.Cast<Choice>().Select(c => c.Item).SequenceEqual(choices.Select(c => c.Item)))
@@ -83,6 +86,7 @@ public sealed partial class LocatePage : Page
     private void TargetBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (_suppress || TargetBox.SelectedItem is not Choice c) return;
+        _stoppedManually = false;
         _m.LocateTarget = c.Item;
         OnUpdated(null, EventArgs.Empty);
     }
@@ -95,6 +99,7 @@ public sealed partial class LocatePage : Page
 
     private void Stop_Click(object sender, RoutedEventArgs e)
     {
+        _stoppedManually = true;
         _m.LocateTarget = null;
         _beepTimer.Stop();
         TargetBox.SelectedItem = null;

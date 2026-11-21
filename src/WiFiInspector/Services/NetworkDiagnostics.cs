@@ -20,6 +20,7 @@ public static class NetworkDiagnostics
 
     public static IpDetails? GetIpDetails(Guid adapterId)
     {
+        if (AppSettings.DemoMode) return DemoData.GetIpDetails();
         string id = adapterId.ToString("B");
         var nic = NetworkInterface.GetAllNetworkInterfaces()
             .FirstOrDefault(n => string.Equals(n.Id, id, StringComparison.OrdinalIgnoreCase));
@@ -39,6 +40,24 @@ public static class NetworkDiagnostics
 
     public static async Task<PingResult> PingAsync(string name, string target, int count = 8, CancellationToken ct = default)
     {
+        if (AppSettings.DemoMode)
+        {
+            var (minRange, maxRange) = target.StartsWith("192.168.", StringComparison.Ordinal)
+                ? (2, 7)
+                : name.Contains("DNS", StringComparison.OrdinalIgnoreCase)
+                    ? (8, 16)
+                    : (11, 24);
+            var simTimes = new List<long>(count);
+            for (int i = 0; i < count; i++)
+            {
+                ct.ThrowIfCancellationRequested();
+                simTimes.Add(Random.Shared.Next(minRange, maxRange + 1));
+                await Task.Delay(50, ct);
+            }
+            double simJitter = simTimes.Count > 1 ? simTimes.Zip(simTimes.Skip(1), (a, b) => Math.Abs(a - b)).Average() : 0;
+            return new PingResult(name, target, count, simTimes.Count, simTimes.Average(), simTimes.Min(), simTimes.Max(), simJitter);
+        }
+
         using var ping = new Ping();
         var times = new List<long>();
         for (int i = 0; i < count; i++)
@@ -60,6 +79,11 @@ public static class NetworkDiagnostics
     /// <summary>Public IP lookup (on demand only). Replaces the defunct whatismyip.org scrape.</summary>
     public static async Task<string> GetExternalIpAsync(CancellationToken ct = default)
     {
+        if (AppSettings.DemoMode)
+        {
+            await Task.Delay(150, ct);
+            return "198.51.100.42";
+        }
         string ip = (await Http.GetStringAsync("https://api.ipify.org", ct)).Trim();
         return IPAddress.TryParse(ip, out _) ? ip : throw new InvalidOperationException("Resposta inválida.");
     }
@@ -67,6 +91,16 @@ public static class NetworkDiagnostics
     /// <summary>Download throughput test against Cloudflare's public speed endpoint.</summary>
     public static async Task<double> MeasureDownloadMbpsAsync(IProgress<double> progress, CancellationToken ct = default)
     {
+        if (AppSettings.DemoMode)
+        {
+            for (int i = 1; i <= 10; i++)
+            {
+                ct.ThrowIfCancellationRequested();
+                await Task.Delay(60, ct);
+                progress.Report(i / 10.0);
+            }
+            return 348.4;
+        }
         const long bytes = 25_000_000;
         using var resp = await Http.GetAsync($"https://speed.cloudflare.com/__down?bytes={bytes}", HttpCompletionOption.ResponseHeadersRead, ct);
         resp.EnsureSuccessStatusCode();

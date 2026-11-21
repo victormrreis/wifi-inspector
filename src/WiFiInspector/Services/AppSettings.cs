@@ -18,4 +18,5 @@ public static class AppSettings
     public static string AdapterId { get => Get(nameof(AdapterId), ""); set => Set(nameof(AdapterId), value); }
     public static int Theme { get => Get(nameof(Theme), 0); set => Set(nameof(Theme), value); }
     public static string PingTarget { get => Get(nameof(PingTarget), "1.1.1.1"); set => Set(nameof(PingTarget), value); }
+    public static bool DemoMode { get => Get(nameof(DemoMode), false); set => Set(nameof(DemoMode), value); }
 }

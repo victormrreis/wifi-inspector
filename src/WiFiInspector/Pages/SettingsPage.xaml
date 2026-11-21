@@ -30,6 +30,7 @@
                         <x:String>Claro</x:String>
                         <x:String>Escuro</x:String>
                     </RadioButtons>
+                    <ToggleSwitch x:Name="DemoToggle" Header="Modo demonstração (dados fictícios)" Toggled="DemoToggle_Toggled" />
                 </StackPanel>
             </Border>
 
