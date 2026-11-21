@@ -20,8 +20,9 @@ public sealed class SignalGauge : DrawingCanvas
         Root.Children.Add(Arc(cx, cy, r, 135, 270, FgBrush(30), 16));
         Color c = pct > 0.6 ? Color.FromArgb(255, 0x2E, 0xB8, 0x72) : pct > 0.35 ? Color.FromArgb(255, 0xE0, 0xB0, 0x00) : Color.FromArgb(255, 0xD9, 0x4A, 0x4A);
         if (pct > 0.005) Root.Children.Add(Arc(cx, cy, r, 135, 270 * pct, new SolidColorBrush(c), 16));
-        Text($"{Rssi}", cx, cy - 46, Math.Max(28, r / 2.6), 255, HorizontalAlignment.Center, bold: true);
-        Text("dBm", cx, cy + 14, 14, 160, HorizontalAlignment.Center);
+        double numSize = Math.Clamp(r / 3.0, 28, 64);
+        Text($"{Rssi}", cx, cy - numSize * 0.75, numSize, 255, HorizontalAlignment.Center, bold: true);
+        Text("dBm", cx, cy + numSize * 0.38, 15, 160, HorizontalAlignment.Center);
         Text(Caption, cx, cy + r * 0.62, 14, 200, HorizontalAlignment.Center, new SolidColorBrush(c), true);
     }
 
