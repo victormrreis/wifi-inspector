@@ -11,19 +11,33 @@
   <a href="https://github.com/victormrreis/wifi-inspector/actions/workflows/build.yml"><img src="https://github.com/victormrreis/wifi-inspector/actions/workflows/build.yml/badge.svg" alt="Status do Build" /></a>
 </p>
 
-O **Wi-Fi Inspector 2.0** é um inspetor e analisador de redes sem fio nativo para Windows 11, construído do zero com **WinUI 3**, **.NET 8** e **Mica** sobre a **Native Wifi API (`wlanapi.dll`)**. Ele decodifica diretamente os *Information Elements* 802.11 dos quadros de beacon para exibir radar em tempo real, ocupação de espectro em 2,4 / 5 / 6 GHz, Wi-Fi 6/6E/7, larguras de canal de até 160 MHz, WPA3 e carga do ponto de acesso (BSS Load). Leve, autocontido e sem drivers legados, traz ferramentas completas de localização física de APs e diagnóstico de conectividade.
+# Wi-Fi Inspector 2.0
 
----
+**O Wi-Fi está conectado, mas nenhum site abre. Por onde começar?** No Windows, abra **Testes → Iniciar teste** e compare as respostas do roteador, do servidor DNS e de um destino na internet. O Wi-Fi Inspector mostra a latência, a variação entre as respostas (*jitter*) e a perda de pacotes em cada etapa.
+
+[Baixar para Windows x64](https://github.com/victormrreis/wifi-inspector/releases/latest) · [Ver as telas](#capturas-de-tela) · [Examinar o código](#arquitetura) · [English](#english-summary)
+
+## Como interpretar um teste
+
+| O que você observa | Próxima verificação |
+| --- | --- |
+| Há perda de pacotes já no roteador. | Aproxime-se do ponto de acesso, veja o histórico do sinal e repita o teste. |
+| O roteador responde bem, mas o destino externo demora. | Compare com outro destino antes de atribuir a lentidão ao Wi-Fi ou ao provedor. |
+| Só o servidor DNS fica sem resposta. | Confira se os sites abrem. O teste envia pings ao endereço do servidor. Ele não testa a resolução de nomes, e alguns servidores bloqueiam ping. |
+
+Para explorar o aplicativo sem uma placa Wi-Fi, ative **Configurações → Modo demonstração (dados fictícios)**. O radar mostra 18 redes simuladas. Nesse modo, os testes de conexão, a velocidade e o IP público também são simulados.
 
 ## Download e Instalação
 
-Baixe a versão mais recente na página de [**Releases**](https://github.com/victormrreis/wifi-inspector/releases/latest) (`WiFiInspector_2.0.0.0_x64.msix`, `WiFiInspector.cer` e `Instalar.ps1`).
-
 ### Instalação em 3 passos
 
-1. **Baixe os arquivos do Release** (`WiFiInspector_2.0.0.0_x64.msix`, `WiFiInspector.cer` e `Instalar.ps1`) na mesma pasta.
-2. **Opção automática (recomendada):** clique com o botão direito em [`Instalar.ps1`](installer/Instalar.ps1) → **"Executar com o PowerShell"** e confirme a elevação de administrador. O script importa o certificado e instala o pacote MSIX automaticamente.
-3. **Opção manual:** dê dois cliques em `WiFiInspector.cer` → *Instalar Certificado* → *Máquina Local* → *Colocar todos os certificados no repositório a seguir* → **Pessoas Confiáveis** (*Trusted People*) e, em seguida, abra o arquivo `WiFiInspector_2.0.0.0_x64.msix` e clique em **Instalar**.
+1. Abra a página de [Releases](https://github.com/victormrreis/wifi-inspector/releases/latest). Para a versão 2.0.0.0 x64, baixe `WiFiInspector_2.0.0.0_x64.msix`, `WiFiInspector.cer`, `Instalar.ps1` e `SHA256SUMS.txt` na mesma pasta.
+2. Confira a origem dos arquivos e os hashes publicados. A instalação adiciona o certificado ao repositório **Pessoas Confiáveis** do computador e requer permissão de administrador. Prossiga apenas se confiar no certificado.
+3. Escolha **um** dos métodos abaixo. Depois, abra **Wi-Fi Inspector** pelo menu Iniciar.
+
+**Pelo PowerShell** — Revise [`Instalar.ps1`](installer/Instalar.ps1). Clique com o botão direito no arquivo e escolha **Executar com o PowerShell**. O script importa o certificado e instala o MSIX. Se encontrar uma versão de desenvolvimento, pede confirmação antes de removê-la para todos os usuários.
+
+**Manualmente** — Abra `WiFiInspector.cer` e selecione **Instalar Certificado → Máquina Local → Colocar todos os certificados no repositório a seguir → Pessoas Confiáveis** (*Trusted People*). Em seguida, abra o arquivo `.msix` e escolha **Instalar**.
 
 ---
 
@@ -32,7 +46,7 @@ Baixe a versão mais recente na página de [**Releases**](https://github.com/vic
 <p align="center">
   <img src="docs/images/radar.gif" alt="Radar animado em tempo real" width="460" />
   <br />
-  <em>Radar em tempo real: distância até o centro proporcional ao nível de sinal (dBm)</em>
+  <em>Quanto mais forte o sinal, mais perto do centro. O ângulo não indica a direção física do roteador.</em>
 </p>
 
 | Visão geral (Tema Escuro / Claro automático) | Lista de redes e inspeção de IEs 802.11 |
@@ -43,23 +57,20 @@ Baixe a versão mais recente na página de [**Releases**](https://github.com/vic
 | **Histórico de sinal (RSSI)** | **Localizar ponto de acesso** |
 | ![Histórico de sinal](docs/images/history.png)<br /><sub>Gráfico temporal multissérie com faixas de qualidade e janela configurável (1 a 30 min)</sub> | ![Localizar AP](docs/images/locate.png)<br /><sub>Medidor de proximidade com atualização de 1 s e cadência sonora estilo Geiger</sub> |
 | **Testes e diagnóstico de rede** | **Configurações e modo demonstração** |
-| ![Testes de conexão](docs/images/tests.png)<br /><sub>Ping simultâneo para gateway, DNS e internet (latência, perda e jitter) + velocidade Cloudflare</sub> | ![Configurações](docs/images/settings.png)<br /><sub>Seleção de adaptador, intervalo, unidade (dBm/%), tema Mica e modo demonstração</sub> |
+| ![Testes de conexão](docs/images/tests.png)<br /><sub>Ping em sequência para roteador, servidor DNS e destino externo. Teste de download opcional pela Cloudflare.</sub> | ![Configurações](docs/images/settings.png)<br /><sub>Seleção de adaptador, intervalo, unidade (dBm/%), tema Mica e modo demonstração</sub> |
 
 ---
 
 ## Recursos
 
-- 📡 **Radar Wi-Fi animado** — visualização polar em tempo real onde pontos de acesso mais fortes ficam próximos ao centro, com clique rápido para iniciar a localização física do AP.
-- 🚀 **Suporte a Wi-Fi 4, 5, 6, 6E e 7 (802.11n/ac/ax/be)** — decodificação direta dos elementos HT, VHT, HE e EHT nos quadros 802.11.
-- 📶 **Bandas de 2,4 GHz, 5 GHz e 6 GHz** — identificação completa de canais e frequências, incluindo o espectro de 6 GHz (5955–7115 MHz) e larguras de **20, 40, 80 e 160 MHz**.
-- 🔐 **Segurança moderna (WPA3 e OWE)** — leitura detalhada do elemento RSN (AKM suites e cifras pairwise) para distinguir WPA2-Personal/Enterprise, WPA3-Personal (SAE), modo misto WPA2/WPA3, WPA3-Enterprise 192-bit, *Enhanced Open* (OWE) e cifras AES-CCMP / GCMP-256.
-- 👥 **Telemetria BSS Load (802.11k/e)** — exibe a quantidade de clientes conectados ao AP (`Station Count`) e a porcentagem de ocupação do canal reportada pelo próprio roteador.
-- 📊 **Analisador e consultor de canais** — gráfico espectral por banda com cálculo ponderado de interferência de canal adjacente e co-canal para recomendar o melhor canal livre.
-- 🧭 **Localizador físico de AP (*Locate AP*)** — medidor em arco de 270° atualizado a cada segundo com bipes sintetizados em PCM cuja frequência e cadência aumentam ao se aproximar do transmissor.
-- 🩺 **Diagnóstico inteligente de conexão** — testa gateway local, servidor DNS e internet, calculando latência média/mín/máx, perda de pacotes e *jitter*, com veredito em linguagem simples.
-- ⚡ **Teste de velocidade e IP público sob demanda** — medição de download via `speed.cloudflare.com` e consulta de IP externo via `api.ipify.org`, acionados exclusivamente quando o usuário clica.
-- 📁 **Exportação CSV e conexão rápida** — exporta toda a tabela de BSS para CSV (UTF-8 com separador `;`) e permite conectar ou criar perfis WLAN diretamente pelo aplicativo.
-- 🎭 **Modo demonstração integrado** — simula 18 redes nas bandas de 2,4 / 5 / 6 GHz com flutuação senoidal realista de RSSI, funcionando mesmo em máquinas sem placa Wi-Fi.
+- **Radar e histórico** — compare a intensidade do sinal (RSSI) em dBm ou porcentagem. Acompanhe vários pontos de acesso no mesmo gráfico para observar oscilações ao longo do tempo.
+- **Localizar AP** — selecione um ponto de acesso e acompanhe o medidor e os sinais sonoros enquanto se desloca. A intensidade varia com a distância, as paredes e outros obstáculos.
+- **Canais** — visualize redes de 2,4, 5 e 6 GHz com larguras de 20, 40, 80 ou 160 MHz. O [consultor de canais](src/WiFiInspector/Services/ChannelAdvisor.cs) estima a sobreposição entre redes e sugere um dos canais 1, 6 e 11 em 2,4 GHz ou um canal sem DFS em 5 GHz.
+- **Detalhes da rede** — o aplicativo interpreta os elementos 802.11 anunciados pelos pontos de acesso. Identifica Wi-Fi 4 a 7, inclusive 6E, e modos de segurança como WPA2, WPA3 e OWE. Quando a rede anuncia *BSS Load*, mostra também quantos clientes estão associados e a ocupação do canal.
+- **Testes** — consulte os dados do adaptador, compare tempos de resposta e execute, se quiser, a medição de download ou a consulta do IP público.
+- **Perfis e exportação** — conecte-se à rede escolhida, crie perfis WLAN ou exporte a lista de pontos de acesso em CSV (UTF-8, delimitador `;`).
+
+Os dados disponíveis dependem do adaptador, do driver e das informações que cada ponto de acesso anuncia.
 
 ---
 
@@ -74,7 +85,7 @@ Baixe a versão mais recente na página de [**Releases**](https://github.com/vic
 | **Segurança** | Aberta, WEP, WPA, WPA2 | + **WPA3-Personal (SAE)**, **WPA2/WPA3**, **WPA3-Enterprise 192-bit**, **Enhanced Open (OWE)** e **GCMP-256** |
 | **Análise de Espectro** | Sem gráfico de ocupação de canais | **Gráfico espectral 2,4 / 5 / 6 GHz** com recomendação automática de canal |
 | **Métricas do AP** | Apenas RSSI, canal e modo básico | + **Clientes conectados ao AP**, **uso do canal (BSS Load)**, país (802.11d) e intervalo de beacon |
-| **Diagnóstico de Rede** | Ping básico + link externo para `speedtest.net` + `whatismyip.org` (extinto) | **Latência, perda e jitter** com diagnóstico automático + **download Cloudflare** + **IP via `api.ipify.org`** |
+| **Diagnóstico de Rede** | Ping básico e link externo para `speedtest.net` + `whatismyip.org` (extinto) | **Latência, perda e jitter** com diagnóstico automático + **download Cloudflare** + **IP via `api.ipify.org`** |
 
 > **Nota histórica e isenção de afiliação:** Este projeto foi inspirado historicamente no utilitário *Xirrus Wi-Fi Inspector 1.1.1* (2010), analisado para estudo de interoperabilidade no Windows moderno. O **Wi-Fi Inspector 2.0** é um software livre reescrito integralmente do zero e **não possui qualquer afiliação, endosso ou vínculo com a Xirrus, Cambium Networks ou DevExpress**. Nenhum código, binário, ícone ou ativo do software original é utilizado neste repositório.
 
@@ -82,11 +93,18 @@ Baixe a versão mais recente na página de [**Releases**](https://github.com/vic
 
 ## Privacidade
 
-- **Por que o Windows pede permissão de Localização?** A partir do Windows 11 24H2, o próprio sistema operacional bloqueia chamadas de `WlanGetNetworkBssList` e `WlanQueryInterface` para aplicativos que não tenham a permissão de Localização ativa (pois SSIDs e BSSIDs próximos poderiam ser usados por terceiros para inferir posição geográfica).
-- **Nenhum dado sai do seu computador:** o Wi-Fi Inspector processa todas as informações localmente em memória. Nenhuma lista de redes, SSID, BSSID, endereço MAC ou telemetria é coletada ou enviada para servidores externos.
-- **Serviços externos estritamente sob demanda:** o aplicativo só realiza conexões HTTP externas quando você clica explicitamente nos botões da página **Testes**:
-  - `https://speed.cloudflare.com/__down?bytes=25000000` — para medir a velocidade de download (baixa 25 MB e descarta os bytes em memória).
-  - `https://api.ipify.org` — para consultar o endereço IPv4 público da sua conexão.
+**Redes próximas.** No Windows 11 24H2 ou posterior, a leitura das redes próximas pode exigir permissão de Localização. Se a lista estiver vazia, confira essa permissão e o adaptador selecionado. Os dados de redes são processados localmente. Antes de compartilhar um CSV, revise os nomes e identificadores das redes.
+
+**Testes de conexão.** Ao iniciar o teste, o aplicativo envia pings ao gateway, ao servidor DNS disponível e ao destino configurado. Se o campo de destino estiver vazio, usa `1.1.1.1`.
+
+**Consultas opcionais.** Na tela **Testes**, cada ação abaixo gera uma requisição externa. O serviço de destino recebe o IP da conexão.
+
+| Ação | Serviço consultado |
+| --- | --- |
+| Medir a velocidade de download | `https://speed.cloudflare.com/__down?bytes=25000000` entrega 25 MB que o aplicativo descarta após a medição. |
+| Consultar o IP público | `https://api.ipify.org` retorna o endereço IP público. |
+
+O [código de diagnóstico](src/WiFiInspector/Services/NetworkDiagnostics.cs) mostra quais dados são simulados no modo demonstração.
 
 ---
 
@@ -134,10 +152,10 @@ flowchart LR
 | Arquivo / Pasta | Responsabilidade |
 | :--- | :--- |
 | [`src/WiFiInspector/Services/WlanNative.cs`](src/WiFiInspector/Services/WlanNative.cs) | Declarações P/Invoke de baixo nível para `wlanapi.dll` (`WlanOpenHandle`, `WlanEnumInterfaces`, `WlanScan`, `WlanGetNetworkBssList`, `WlanQueryInterface`, `WlanConnect`, `WlanSetProfile`). |
-| [`src/WiFiInspector/Services/WlanClient.cs`](src/WiFiInspector/Services/WlanClient.cs) | Wrapper gerenciado seguro sobre a Native Wifi API: leitura dos blocos `WLAN_BSS_ENTRY` de 360 bytes, associação atual e geração de perfis XML WLAN (incluindo WPA3-SAE). |
+| [`src/WiFiInspector/Services/WlanClient.cs`](src/WiFiInspector/Services/WlanClient.cs) | Integração com a Native Wifi API para leitura dos blocos `WLAN_BSS_ENTRY` de 360 bytes, associação atual e geração de perfis XML WLAN (incluindo WPA3-SAE). |
 | [`src/WiFiInspector/Services/IeParser.cs`](src/WiFiInspector/Services/IeParser.cs) | Decodificador manual de *Information Elements* 802.11: País (ID 7), BSS Load (ID 11), HT (45/61), RSN/WPA3 (48), VHT (191/192), WPA1 Vendor (221) e extensões HE/EHT 6 GHz (255). |
 | [`src/WiFiInspector/Services/WifiMonitor.cs`](src/WiFiInspector/Services/WifiMonitor.cs) | Serviço central (`ObservableObject`) com varredura periódica, retenção de histórico de sinal (até 600 amostras por BSSID) e chaveamento transparente para o modo demonstração. |
-| [`src/WiFiInspector/Services/ChannelAdvisor.cs`](src/WiFiInspector/Services/ChannelAdvisor.cs) | Algoritmo de recomendação de canal em 2,4 GHz (1, 6, 11) e 5 GHz (canais sem DFS) ponderado pela potência em mW das redes sobrepostas. |
+| [`src/WiFiInspector/Services/ChannelAdvisor.cs`](src/WiFiInspector/Services/ChannelAdvisor.cs) | Algoritmo de recomendação de canal em 2,4 GHz (1, 6, 11) e 5 GHz (canais sem DFS) que atribui mais peso às redes sobrepostas com sinal forte. |
 | [`src/WiFiInspector/Services/NetworkDiagnostics.cs`](src/WiFiInspector/Services/NetworkDiagnostics.cs) | Coleta propriedades IP do adaptador, executa bateria de pings com cálculo de *jitter* e perda, mede throughput de download via Cloudflare e consulta IP público via `ipify`. |
 | [`src/WiFiInspector/Services/DemoData.cs`](src/WiFiInspector/Services/DemoData.cs) | Gerador determinístico/senoidal de 18 redes fictícias (2,4 / 5 / 6 GHz, OUI local `02:00:00:...`) e conexão simulada para testes sem adaptador Wi-Fi e capturas de tela. |
 | [`src/WiFiInspector/Services/Tone.cs`](src/WiFiInspector/Services/Tone.cs) | Sintetizador de áudio PCM *in-memory* (onda senoidal com envelope de ataque/queda de 8 ms) reproduzido via `SoundPlayer` no modo Localizar AP. |
@@ -147,6 +165,8 @@ flowchart LR
 ---
 
 ## Roadmap
+
+Os itens abaixo são planos para versões futuras.
 
 - [ ] **Pacote nativo ARM64** no Release (Surface / Snapdragon X Elite)
 - [ ] **Banco de dados OUI embarcado** para resolução offline do nome do fabricante a partir do BSSID
@@ -159,7 +179,7 @@ flowchart LR
 
 ## Contribuição e Licença
 
-Contribuições são muito bem-vindas! Leia o guia em [`CONTRIBUTING.md`](CONTRIBUTING.md) para detalhes sobre compilação, estilo de código e envio de Pull Requests. Para relatar vulnerabilidades, consulte [`SECURITY.md`](SECURITY.md).
+Para contribuir, consulte [`CONTRIBUTING.md`](CONTRIBUTING.md) para detalhes sobre compilação, estilo de código e envio de Pull Requests. Para relatar vulnerabilidades, consulte [`SECURITY.md`](SECURITY.md).
 
 Distribuído sob a licença **MIT**. Veja [`LICENSE`](LICENSE) para mais informações.
 
@@ -167,13 +187,17 @@ Distribuído sob a licença **MIT**. Veja [`LICENSE`](LICENSE) para mais informa
 
 ## English Summary
 
-**Wi-Fi Inspector 2.0** is a modern, native Wi-Fi analyzer and diagnostics tool for **Windows 11** (and Windows 10 2004+), built from scratch with **WinUI 3 (Windows App SDK 1.8)** and **.NET 8 (C# 12)** on top of the Windows **Native Wifi API (`wlanapi.dll`)**.
+**Wi-Fi says connected, but websites won't load.** Wi-Fi Inspector compares ping results for your router, DNS server and an external host. Use latency, jitter and packet loss to decide what to check next. A ping to a DNS server checks reachability only. It does not perform a DNS lookup.
+
+[Download the Windows x64 release](https://github.com/victormrreis/wifi-inspector/releases/latest) · [Screenshots](#capturas-de-tela) · [Source code](src/WiFiInspector)
 
 ### Key Features
-- **Live Animated Radar & Signal History:** Real-time polar radar view and multi-series RSSI time chart.
-- **Full 802.11 IE Decoding (`IeParser.cs`):** Hand-written parser for 802.11 Information Elements supporting **Wi-Fi 4 / 5 / 6 / 6E / 7** (`802.11n/ac/ax/be`), **2.4 / 5 / 6 GHz** bands, **20–160 MHz** channel widths, **WPA3-Personal (SAE)**, **WPA3-Enterprise 192-bit**, **Enhanced Open (OWE)**, and **BSS Load** (station count & channel utilization).
-- **Spectrum Channel Graph & Advisor:** Visualizes overlapping channel masks and recommends the least congested channel.
-- **AP Locator & Network Diagnostics:** Audio-assisted AP proximity gauge, multi-target ping diagnostics (gateway, DNS, internet latency/loss/jitter), on-demand Cloudflare download speed test, and CSV export.
-- **Built-in Demo Mode:** Generates 18 realistic synthetic networks with smooth sinusoidal RSSI variations so the app can be explored even on PCs without a Wi-Fi adapter.
+
+- Track signal strength over time, compare nearby networks and use audio cues to locate an access point. The radar shows relative strength, not physical direction.
+- Inspect 2.4, 5 and 6 GHz channels, Wi-Fi 4 through 7, channel widths up to 160 MHz, WPA3, OWE and BSS load where advertised.
+- Export results to CSV or run a separate 25 MB Cloudflare download test. Public IP lookup uses ipify on request.
+- Explore 18 simulated networks without a Wi-Fi adapter. Enable **Modo demonstração** in **Configurações** for simulated test results.
+
+Built with C# 12, .NET 8 and WinUI 3 on the Windows Native Wifi API. The x64 installer adds a certificate to the machine's Trusted People store. Verify the release and certificate before installing.
 
 > **Disclaimer:** Historically inspired by the 2010 *Xirrus Wi-Fi Inspector 1.1.1* utility. This is an independent, clean-room open-source rewrite with **no affiliation with Xirrus, Cambium Networks, or DevExpress**. Licensed under the [MIT License](LICENSE).
